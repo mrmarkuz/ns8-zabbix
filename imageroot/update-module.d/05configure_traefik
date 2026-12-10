@@ -24,7 +24,7 @@ print(f"Ports allocated: {web_tcp_port}, {mcp_tcp_port}", file=sys.stderr)
 # Update the environment file: this will used as flag to avoid re-allocating the port
 agent.set_env("TCP_PORT", web_tcp_port)
 agent.set_env("MCP_TCP_PORT", mcp_tcp_port)
-agent.set_env("TCP_PORTS", web_tcp_port+','+mcp_tcp_port)
+agent.set_env("TCP_PORTS", str(web_tcp_port)+','+str(mcp_tcp_port))
 
 # Try to parse the stdin as JSON.
 # If parsing fails, output everything to stderr
