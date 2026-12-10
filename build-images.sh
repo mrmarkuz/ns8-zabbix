@@ -47,7 +47,7 @@ buildah add "${container}" ui/dist /ui
 buildah config --entrypoint=/ \
     --label="org.nethserver.max-per-node=1" \
 	--label="org.nethserver.min-core=3.20.1" \
-    --label="org.nethserver.authorizations=node:fwadm traefik@node:routeadm" \
+    --label="org.nethserver.authorizations=node:fwadm,portsadm traefik@node:routeadm" \
     --label="org.nethserver.tcp-ports-demand=2" \
     --label="org.nethserver.rootfull=0" \
     --label="org.nethserver.images=docker.io/postgres:15.20-alpine docker.io/zabbix/zabbix-server-pgsql:8.0.0-alpine docker.io/zabbix/zabbix-agent2:8.0.0-alpine docker.io/zabbix/zabbix-web-nginx-pgsql:8.0.0-alpine docker.io/zabbix/zabbix-mcp-server:8.0.0-alpine" \
