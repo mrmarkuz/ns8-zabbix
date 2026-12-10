@@ -21,13 +21,13 @@ h2hs = data.get("http2https", True)
 env_tcp_ports = os.environ["TCP_PORTS"].split(',')
 web_tcp_port = env_tcp_ports[0]
 mcp_tcp_port = env_tcp_ports[1]
-agent.set_env("WEB_TCP_PORT", web_tcp_port)
+agent.set_env("TCP_PORT", web_tcp_port)
 agent.set_env("MCP_TCP_PORT", mcp_tcp_port)
 
 # Configure Traefik route for Zabbix web
 set_route_data = {
     'instance': os.environ['MODULE_ID'],
-    'url':  'http://127.0.0.1:' + os.environ["WEB_TCP_PORT"],
+    'url':  'http://127.0.0.1:' + os.environ["TCP_PORT"],
     'host': host,
     'http2https': h2hs,
     'lets_encrypt_check': True,
