@@ -27,7 +27,7 @@ agent.set_env("MCP_TCP_PORT", mcp_tcp_port)
 # Configure Traefik route for Zabbix web
 set_route_data = {
     'instance': os.environ['MODULE_ID'],
-    'url':  'http://127.0.0.1:' + os.environ["TCP_PORT"],
+    'url':  'http://127.0.0.1:' + web_tcp_port,
     'host': host,
     'http2https': h2hs,
     'lets_encrypt_check': True,
@@ -41,7 +41,7 @@ agent.set_route(set_route_data)
 # Configure Traefik route for MCP
 set_route_data = {
     'instance': os.environ['MODULE_ID']+'-mcp',
-    'url':  'http://127.0.0.1:' + os.environ["MCP_TCP_PORT"],
+    'url':  'http://127.0.0.1:' + mcp_tcp_port,
     'host': host,
     'path': '/mcp',
     'http2https': h2hs,
