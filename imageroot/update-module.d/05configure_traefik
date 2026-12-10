@@ -12,7 +12,7 @@ import os
 
 env = agent.read_envfile('environment')
 
-if 'MCP_TCP_PORT' in env or 'TCP_PORTS_RANGE' in env:
+if 'MCP_TCP_PORT' in env:
     sys.exit(0)
 
 # Allocate new ports to add the MCP server
@@ -24,6 +24,7 @@ print(f"Ports allocated: {web_tcp_port}, {mcp_tcp_port}", file=sys.stderr)
 # Update the environment file: this will used as flag to avoid re-allocating the port
 agent.set_env("TCP_PORT", web_tcp_port)
 agent.set_env("MCP_TCP_PORT", mcp_tcp_port)
+agent.set_env("TCP_PORTS", web_tcp_port+','+mcp_tcp_port)
 
 # Try to parse the stdin as JSON.
 # If parsing fails, output everything to stderr
