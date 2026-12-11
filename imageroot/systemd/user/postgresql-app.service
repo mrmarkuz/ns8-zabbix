@@ -16,7 +16,7 @@ Restart=always
 TimeoutStopSec=70
 ExecStartPre=/bin/rm -f %t/postgresql-app.pid %t/postgresql-app.ctr-id
 ExecStartPre=/bin/mkdir -p %E/state/restore/
-ExecStartPre=/usr/bin/cp %E/images/images.sql %E/state/restore/
+#ExecStartPre=/usr/bin/cp %E/images/images.sql %E/state/restore/
 ExecStart=/usr/bin/podman run --conmon-pidfile %t/postgresql-app.pid \
     --cidfile %t/postgresql-app.ctr-id --cgroups=no-conmon \
     --pod-id-file %t/zabbix.pod-id --replace -d --name postgresql-app \
