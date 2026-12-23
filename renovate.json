@@ -5,8 +5,7 @@
     ],
     "packageRules": [
         {
-            "matchDatasources": ["docker"],
-            "matchPackageNames": ["zabbix-agent2","zabbix-server-pgsql","zabbix-web-nginx-pgsql"],
+            "matchPackageNames": ["docker.io/zabbix/*"],
             "allowedVersions": "<8.1.0",
             "groupName": "Zabbix"
         }
