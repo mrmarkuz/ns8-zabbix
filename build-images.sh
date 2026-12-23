@@ -24,7 +24,7 @@ container=$(buildah from scratch)
 # Reuse existing nodebuilder-zabbix container, to speed up builds
 if ! buildah containers --format "{{.ContainerName}}" | grep -q nodebuilder-zabbix; then
     echo "Pulling NodeJS runtime..."
-    buildah from --name nodebuilder-zabbix -v "${PWD}:/usr/src:Z" docker.io/library/node:26.13.1-slim
+    buildah from --name nodebuilder-zabbix -v "${PWD}:/usr/src:Z" docker.io/library/node:26.15.0-slim
     buildah run nodebuilder-zabbix sh -c "npm install -g corepack@${corepack_version} && corepack enable"
 fi
 
@@ -50,7 +50,7 @@ buildah config --entrypoint=/ \
     --label="org.nethserver.authorizations=node:fwadm,portsadm traefik@node:routeadm" \
     --label="org.nethserver.tcp-ports-demand=2" \
     --label="org.nethserver.rootfull=0" \
-    --label="org.nethserver.images=docker.io/postgres:15.20-alpine docker.io/zabbix/zabbix-server-pgsql:8.0.1-alpine docker.io/zabbix/zabbix-agent2:8.0.0-alpine docker.io/zabbix/zabbix-web-nginx-pgsql:8.0.0-alpine docker.io/zabbix/zabbix-mcp-server:8.0.0-alpine" \
+    --label="org.nethserver.images=docker.io/postgres:15.20-alpine docker.io/zabbix/zabbix-server-pgsql:8.0.1-alpine docker.io/zabbix/zabbix-agent2:8.0.0-alpine docker.io/zabbix/zabbix-web-nginx-pgsql:8.0.1-alpine docker.io/zabbix/zabbix-mcp-server:8.0.0-alpine" \
     "${container}"
 # Commit the image
 buildah commit "${container}" "${repobase}/${reponame}"
