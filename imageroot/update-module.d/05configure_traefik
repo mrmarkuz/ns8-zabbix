@@ -12,7 +12,12 @@ import os
 
 env = agent.read_envfile('environment')
 
+# MCP Port already set
 if 'MCP_TCP_PORT' in env:
+    sys.exit(0)
+
+# Module not configured
+if not 'TRAEFIK_HOST' in env:
     sys.exit(0)
 
 # Allocate new ports to add the MCP server
@@ -28,37 +33,38 @@ agent.set_env("TCP_PORTS", str(web_tcp_port)+','+str(mcp_tcp_port))
 
 # Try to parse the stdin as JSON.
 # If parsing fails, output everything to stderr
-data = json.load(sys.stdin)
+#data = json.load(sys.stdin)
 
 # Setup default values
-host = data["host"]
-h2hs = data.get("http2https", True)
+host = os.getenv("TRAEFIK_HOST","")
+h2hs = os.getenv("TRAEFIK_HTTP2HTTPS") == "True"
+lets = agent.get_route(os.environ['MODULE_ID']).get('lets_encrypt', False)
 
 # Configure Traefik route for Zabbix web
 set_route_data = {
     'instance': os.environ['MODULE_ID'],
-    'url':  'http://127.0.0.1:' + web_tcp_port,
+    'url':  'http://127.0.0.1:' + str(web_tcp_port),
     'host': host,
     'http2https': h2hs,
     'lets_encrypt_check': True,
     'lets_encrypt_cleanup': True,
 }
-if 'lets_encrypt' in data:
-    set_route_data['lets_encrypt'] = data['lets_encrypt']
+if lets:
+    set_route_data['lets_encrypt'] = lets
 
 agent.set_route(set_route_data)
 
 # Configure Traefik route for MCP
 set_route_data = {
     'instance': os.environ['MODULE_ID']+'-mcp',
-    'url':  'http://127.0.0.1:' + mcp_tcp_port,
+    'url':  'http://127.0.0.1:' + str(mcp_tcp_port),
     'host': host,
     'path': '/mcp',
     'http2https': h2hs,
     'lets_encrypt_check': True,
     'lets_encrypt_cleanup': True,
 }
-if 'lets_encrypt' in data:
-    set_route_data['lets_encrypt'] = data['lets_encrypt']
+if lets:
+    set_route_data['lets_encrypt'] = lets
 
 agent.set_route(set_route_data)

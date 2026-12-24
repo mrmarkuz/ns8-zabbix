@@ -8,55 +8,12 @@ Install via Software Center by adding my repo as explained [here](https://repo.m
 
 Install via CLI:
 
-    add-module ghcr.io/nethserver/zabbix:latest 
+    add-module ghcr.io/nethserver/zabbix:0.0.0 
 
 The output of the command will return the instance name.
 Output example:
 
     {"module_id": "zabbix1", "image_name": "zabbix", "image_url": "ghcr.io/nethserver/zabbix:latest"}
-
-## Import of NS7 Zabbix database (optional)
-
-This is only possible before the web UI configuration of Zabbix.
-
-Force a backup on NS7 by running `/etc/e-smith/events/actions/nethserver-zabbix-backup`
-Copy `/var/lib/nethserver/zabbix/backup/zabbix.sql` from NS7 to the `/root` on NS8
-
-Login to NS8 as root and run following commands. Define your zabbix instance in the first command, in this example it's zabbix1.
-
-```
-export instance=zabbix1 # Define the Zabbix instance name you want to import
-sed -i -e 's/OWNER TO zabbix/OWNER TO postgres/g' zabbix.sql # Change user zabbix to postgres for NS8
-runagent -m $instance mkdir restore # Create restore directory
-cp zabbix.sql /home/$instance/.config/state/restore/ # Copy zabbix.sql to the created restore directory
-chown $instance:$instance /home/$instance/.config/state/restore/zabbix.sql # Set right owner for zabbix.sql
-runagent -m $instance # Go into the instance environment
-# Run podman to import the DB
-podman run \
-    --cgroups=no-conmon \
-    --replace -d --name postgresql-app \
-    --volume postgres-data:/var/lib/postgresql/data:Z \
-    --volume ./restore/:/docker-entrypoint-initdb.d/:Z \
-    --env POSTGRES_USER=postgres \
-    --env POSTGRES_PASSWORD=Nethesis,1234 \
-    --env POSTGRES_DB=zabbix \
-    --env TZ=UTC \
-    ${POSTGRES_IMAGE}
-```
-
-Check logs if import is finished, following entry shows the end of the import:
-
-`LOG: received fast shutdown request`
-
-Execute following commands to tidy up:
-
-```
-podman stop postgresql-app # stop container
-rm restore/zabbix.sql # remove zabbix.sql
-exit # Exit zabbix environment
-```
-
-Now you can go on to module configuration in the web UI...
 
 ## Configuration
 
@@ -71,6 +28,23 @@ The time zone is the PHP timezone format like "Europe/Vienna".
 ## Login
 
 The default username is Admin and the password is zabbix. Please change the password as soon as possible.
+
+## Allow connections to the MCP Server
+
+Traefik acts as reverse proxy to the MCP server.
+Use the zabbixX-mcp http route to restrict access.
+
+To allow connections to the MCP server, edit the zabbix-mcp-server.env file...
+
+```
+runagent -m zabbix1 nano zabbix-mcp-server.env
+```
+
+...and add the following: (which allows all IPs)
+
+```
+ZBX_ALLOWEDIP=0.0.0.0/0
+```
 
 ## Customization
 
@@ -89,6 +63,15 @@ The Zabbix web server can be customized by adding environment variables to `zabb
 ```
 runagent -m zabbix1 nano zabbix-web.env
 ```
+
+### Zabbix MCP server
+
+The Zabbix MCP server can be customized by adding environment variables to `zabbix-mcp-server.env`.
+
+```
+runagent -m zabbix1 nano zabbix-mcp-server.env
+```
+
 
 ### Zabbix agent
 
@@ -143,6 +126,49 @@ Exit the environment:
     exit
 
 The images should be available in the web UI now.
+
+## Import of NS7 Zabbix database (optional)
+
+This is only possible before the web UI configuration of Zabbix.
+
+Force a backup on NS7 by running `/etc/e-smith/events/actions/nethserver-zabbix-backup`
+Copy `/var/lib/nethserver/zabbix/backup/zabbix.sql` from NS7 to the `/root` on NS8
+
+Login to NS8 as root and run following commands. Define your zabbix instance in the first command, in this example it's zabbix1.
+
+```
+export instance=zabbix1 # Define the Zabbix instance name you want to import
+sed -i -e 's/OWNER TO zabbix/OWNER TO postgres/g' zabbix.sql # Change user zabbix to postgres for NS8
+runagent -m $instance mkdir restore # Create restore directory
+cp zabbix.sql /home/$instance/.config/state/restore/ # Copy zabbix.sql to the created restore directory
+chown $instance:$instance /home/$instance/.config/state/restore/zabbix.sql # Set right owner for zabbix.sql
+runagent -m $instance # Go into the instance environment
+# Run podman to import the DB
+podman run \
+    --cgroups=no-conmon \
+    --replace -d --name postgresql-app \
+    --volume postgres-data:/var/lib/postgresql/data:Z \
+    --volume ./restore/:/docker-entrypoint-initdb.d/:Z \
+    --env POSTGRES_USER=postgres \
+    --env POSTGRES_PASSWORD=Nethesis,1234 \
+    --env POSTGRES_DB=zabbix \
+    --env TZ=UTC \
+    ${POSTGRES_IMAGE}
+```
+
+Check logs if import is finished, following entry shows the end of the import:
+
+`LOG: received fast shutdown request`
+
+Execute following commands to tidy up:
+
+```
+podman stop postgresql-app # stop container
+rm restore/zabbix.sql # remove zabbix.sql
+exit # Exit zabbix environment
+```
+
+Now you can go on to module configuration in the web UI...
 
 ## Uninstall
 
