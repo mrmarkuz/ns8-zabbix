@@ -31,7 +31,8 @@ The default username is Admin and the password is zabbix. Please change the pass
 
 ## Allow connections to the MCP Server
 
-Traefik acts as reverse proxy to the MCP server.
+The MCP server is reachable from `https://yourhost.domain.tld/mcp`.
+Traefik acts as reverse proxy.
 Use the zabbixX-mcp http route to restrict access.
 
 To allow connections to the MCP server, edit the zabbix-mcp-server.env file...
